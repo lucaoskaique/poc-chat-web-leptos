@@ -3,70 +3,165 @@
     <img src="https://raw.githubusercontent.com/leptos-rs/leptos/main/docs/logos/Leptos_logo_RGB.svg" alt="Leptos Logo">
 </picture>
 
-# Leptos Starter Template
+# POC Chat Web
 
-This is a template for use with the [Leptos](https://github.com/leptos-rs/leptos) web framework and the [cargo-leptos](https://github.com/akesson/cargo-leptos) tool.
+A proof-of-concept chat web application built with [Leptos](https://github.com/leptos-rs/leptos) and [Actix Web](https://actix.rs/), featuring real-time communication via WebSockets and AI-powered responses using OpenAI's API.
 
-## Creating your template repo
+## Features
 
-If you don't have `cargo-leptos` installed you can install it with
+- 🚀 Built with Leptos (Rust full-stack framework)
+- 🔌 WebSocket-based real-time chat
+- 🤖 OpenAI GPT-3.5-turbo integration
+- 🎨 Tailwind CSS for styling
+- ⚡ Server-side rendering (SSR) with hydration
 
-`cargo install cargo-leptos --locked`
+## Prerequisites
 
-Then run
+Before you begin, ensure you have the following installed:
 
-`cargo leptos new --git leptos-rs/start-actix`
+- Rust (nightly toolchain)
+- Node.js and npm
+- `cargo-leptos` tool
 
-to generate a new project template (you will be prompted to enter a project name).
+## Setup
 
-`cd {projectname}`
+### 1. Install cargo-leptos
 
-to go to your newly created project.
+If you don't have `cargo-leptos` installed:
 
-Of course, you should explore around the project structure, but the best place to start with your application code is in `src/app.rs`.
+```bash
+cargo install cargo-leptos --locked
+```
 
-## Running your project
+### 2. Install Additional Tools
 
-`cargo leptos watch`  
+```bash
+# Install Rust nightly
+rustup toolchain install nightly --allow-downgrade
+
+# Add WebAssembly target
+rustup target add wasm32-unknown-unknown
+
+# Install Node dependencies (Tailwind CSS)
+npm install
+```
+
+### 3. Configure OpenAI API
+
+Create a `.env` file in the root directory (copy from `.env.example`):
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and add your OpenAI API key:
+
+```env
+OPENAI_API_KEY=your_openai_api_key_here
+```
+
+## Running the Project
+
+Start the development server:
+
+```bash
+cargo leptos watch
+```
+
 By default, you can access your local project at `http://localhost:3000`
 
-## Installing Additional Tools
+## WebSocket API
 
-By default, `cargo-leptos` uses `nightly` Rust, `cargo-generate`, and `sass`. If you run into any trouble, you may need to install one or more of these tools.
+The application provides a WebSocket endpoint for real-time chat:
 
-1. `rustup toolchain install nightly --allow-downgrade` - make sure you have Rust nightly
-2. `rustup target add wasm32-unknown-unknown` - add the ability to compile Rust to WebAssembly
-3. `cargo install cargo-generate` - install `cargo-generate` binary (should be installed automatically in future)
-4. `npm install -g sass` - install `dart-sass` (should be optional in future)
+- **Endpoint**: `ws://localhost:3000/api/ws`
+- **Protocol**: Send text messages, receive AI responses
+- **Model**: OpenAI GPT-3.5-turbo
 
-## Executing a Server on a Remote Machine Without the Toolchain
-After running a `cargo leptos build --release` the minimum files needed are:
+## Project Structure
 
-1. The server binary located in `target/server/release`
-2. The `site` directory and all files within located in `target/site`
-
-Copy these files to your remote server. The directory structure should be:
-```text
-leptos_start
-site/
 ```
-Set the following environment variables (updating for your project as needed):
+src/
+├── api.rs           # WebSocket handler and OpenAI integration
+├── app.rs           # Main application component
+├── components/      # Reusable UI components
+├── pages/           # Page components (Home, NotFound)
+├── model/           # Data models
+└── main.rs          # Server entry point
+```
+
+## Building for Production
+
+Build the optimized release version:
+
+```bash
+cargo leptos build --release
+```
+
+The compiled files will be in:
+- Server binary: `target/server/release/poc-chat-web`
+- Static assets: `target/site/`
+
+## Technology Stack
+
+- **Frontend**: Leptos (Rust → WebAssembly)
+- **Backend**: Actix Web
+- **WebSocket**: actix-ws
+- **AI**: OpenAI API (GPT-3.5-turbo)
+- **Styling**: Tailwind CSS
+- **Build Tool**: cargo-leptos
+
+## Environment Variables
+
+- `OPENAI_API_KEY`: Your OpenAI API key (required)
+
+## Environment Variables
+
+- `OPENAI_API_KEY`: Your OpenAI API key (required)
+
+## Deployment
+
+### Server Deployment
+
+After running `cargo leptos build --release`, deploy these files:
+
+1. Server binary: `target/server/release/poc-chat-web`
+2. Site directory: `target/site/`
+
+Directory structure on server:
+```
+poc-chat-web         # Server binary
+site/                # Static assets
+  pkg/               # WASM and JS files
+  favicon.ico
+```
+
+Set environment variables:
 ```sh
-export LEPTOS_OUTPUT_NAME="leptos_start"
+export LEPTOS_OUTPUT_NAME="poc-chat-web"
 export LEPTOS_SITE_ROOT="site"
 export LEPTOS_SITE_PKG_DIR="pkg"
-export LEPTOS_SITE_ADDR="127.0.0.1:3000"
-export LEPTOS_RELOAD_PORT="3001"
+export LEPTOS_SITE_ADDR="0.0.0.0:3000"
+export OPENAI_API_KEY="your_key_here"
 ```
-Finally, run the server binary.
 
-## Notes about CSR and Trunk:
-Although it is not recommended, you can also run your project without server integration using the feature `csr` and `trunk serve`:
+Run the server:
+```bash
+./poc-chat-web
+```
 
-`trunk serve --open --features csr`
+## Development Notes
 
-This may be useful for integrating external tools which require a static site, e.g. `tauri`.
+### Client-Side Rendering (CSR)
 
-## Licensing
+For development with CSR only (not recommended for production):
 
-This template itself is released under the Unlicense. You should replace the LICENSE for your own application with an appropriate license if you plan to release it publicly.
+```bash
+trunk serve --open --features csr
+```
+
+This is useful for integrating with tools that require a static site.
+
+## License
+
+This project is released under the MIT License. See LICENSE file for details.
