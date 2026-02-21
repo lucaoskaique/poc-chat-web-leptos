@@ -1,0 +1,9 @@
+{
+  "name": "poc-chat-web",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
